@@ -1,0 +1,198 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "claude-security-audit-kit findings",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "repository",
+    "commit",
+    "generated_at",
+    "findings"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "repository": {
+      "type": "string"
+    },
+    "commit": {
+      "type": "string"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "scope": {
+      "type": "string"
+    },
+    "scorecard": {
+      "type": "object",
+      "description": "INV-01..INV-10 -> PASS | PARTIAL | FAIL | N/A",
+      "patternProperties": {
+        "^INV-(0[1-9]|10)$": {
+          "enum": [
+            "PASS",
+            "PARTIAL",
+            "FAIL",
+            "N/A"
+          ]
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "severity",
+          "confidence",
+          "status",
+          "locations",
+          "source_to_sink",
+          "fix"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^SEC-(CRED|LLM|MCP|APP|DATA|SUPPLY|CONF|PRIV)-[0-9]{3}$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "Critical",
+              "High",
+              "Medium",
+              "Low",
+              "Info"
+            ]
+          },
+          "confidence": {
+            "enum": [
+              "Confirmed",
+              "Likely",
+              "Needs verification"
+            ]
+          },
+          "status": {
+            "enum": [
+              "open",
+              "fixed",
+              "accepted",
+              "false_positive"
+            ]
+          },
+          "category": {
+            "type": "object",
+            "properties": {
+              "owasp": {
+                "type": "string",
+                "examples": [
+                  "A01:2025 Broken Access Control"
+                ]
+              },
+              "llm": {
+                "type": "string",
+                "examples": [
+                  "LLM01 Prompt Injection"
+                ]
+              },
+              "agentic": {
+                "type": "string",
+                "examples": [
+                  "ASI02 Tool Misuse"
+                ]
+              },
+              "cwe": {
+                "type": "string",
+                "pattern": "^CWE-[0-9]+$"
+              }
+            }
+          },
+          "invariant": {
+            "type": "string",
+            "pattern": "^(INV-(0[1-9]|10))?$"
+          },
+          "locations": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "path",
+                "start_line"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "start_line": {
+                  "type": "integer"
+                },
+                "end_line": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "source_to_sink": {
+            "type": "string"
+          },
+          "scenario": {
+            "type": "string"
+          },
+          "impact": {
+            "type": "string"
+          },
+          "evidence_masked": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string"
+          },
+          "verification": {
+            "type": "string"
+          },
+          "cvss_v4_vector": {
+            "type": "string"
+          },
+          "fingerprint": {
+            "type": "string",
+            "description": "stable key for regression tracking"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "fix-now",
+              "fix-this-sprint",
+              "plan",
+              "no-action"
+            ],
+            "description": "Action label shown to managers (report-completeness \u00a79.3)."
+          },
+          "plain_summary": {
+            "type": "string",
+            "description": "The finding in plain words, no jargon."
+          },
+          "practical_example": {
+            "type": "string",
+            "description": "Short realistic story of what could happen."
+          },
+          "effort": {
+            "type": "string",
+            "enum": [
+              "small",
+              "medium",
+              "large"
+            ],
+            "description": "Small < half a day, Medium <= 2 days, Large > 2 days."
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Read",
+      "Grep",
+      "Glob",
+      "Write(./security-reports/**)",
+      "Edit(./security-reports/**)",
+      "Bash(bash security/scripts/run_scanners.sh)",
+      "Bash(python3 security/scripts/redact.py:*)",
+      "Bash(git log:*)",
+      "Bash(git ls-files:*)",
+      "Bash(git status:*)",
+      "Bash(git rev-parse:*)",
+      "Bash(git check-ignore:*)",
+      "Bash(git diff --stat:*)",
+      "Bash(git diff --name-only:*)",
+      "Bash(ls:*)",
+      "Bash(wc:*)",
+      "Bash(tree:*)",
+      "Bash(mkdir -p security-reports:*)",
+      "Bash(python3 security/scripts/findings_to_sarif.py:*)",
+      "Bash(python3 security/scripts/compare_findings.py:*)",
+      "Bash(python3 security/scripts/scan_unicode.py)",
+      "Bash(bash security/scripts/selftest.sh)"
+    ],
+    "ask": [
+      "Bash(pytest:*)",
+      "Bash(python -m pytest:*)",
+      "Bash(pip install:*)",
+      "Bash(git commit:*)",
+      "Bash(git checkout:*)",
+      "Bash(python3 security/scripts/secret_to_env.py:*)",
+      "Bash(python3 security/scripts/make_lock.py)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/*.pem)",
+      "Read(**/*.key)",
+      "Read(**/*.p12)",
+      "Read(**/*.pfx)",
+      "Read(**/credentials.json)",
+      "Read(**/*service-account*.json)",
+      "Read(**/*secrets*.yaml)",
+      "Read(**/*secrets*.yml)",
+      "Read(**/*.tfvars)",
+      "Read(**/terraform.tfstate*)",
+      "Read(**/.netrc)",
+      "Read(**/.pypirc)",
+      "Read(~/.aws/**)",
+      "Read(~/.ssh/**)",
+      "Read(~/.gnupg/**)",
+      "Read(~/.kube/**)",
+      "Read(~/.docker/config.json)",
+      "Read(~/.claude.json)",
+      "Edit(./.claude/settings.json)",
+      "Edit(./.claude/hooks/**)",
+      "Write(./.claude/settings.json)",
+      "Write(./.claude/hooks/**)",
+      "Edit(./security/scripts/**)",
+      "Write(./security/scripts/**)",
+      "WebFetch",
+      "WebSearch",
+      "Bash(curl:*)",
+      "Bash(wget:*)",
+      "Bash(nc:*)",
+      "Bash(scp:*)",
+      "Bash(ssh:*)",
+      "Bash(env)",
+      "Bash(printenv:*)",
+      "Bash(git push:*)",
+      "Bash(rm -rf:*)",
+      "Read(**/.envrc)",
+      "Read(**/.git/config)",
+      "Read(**/.git-credentials)",
+      "Edit(./security/kit.lock.json)",
+      "Write(./security/kit.lock.json)",
+      "Bash(git config --global:*)",
+      "Bash(docker inspect:*)",
+      "Bash(kubectl get secret:*)"
+    ],
+    "disableBypassPermissionsMode": "disable"
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/kit_integrity.py"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Read|Edit|Write|NotebookEdit|Grep|Glob|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard_secrets.py"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/scan_written_file.py"
+          }
+        ]
+      },
+      {
+        "matcher": "Read|Grep|Bash|WebFetch|mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/injection_sentinel.py"
+          }
+        ]
+      }
+    ]
+  },
+  "enableAllProjectMcpServers": false
+}

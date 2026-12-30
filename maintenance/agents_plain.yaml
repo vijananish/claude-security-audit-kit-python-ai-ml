@@ -1,0 +1,217 @@
+# Plain-language name, one-sentence summary and report labels for every agent.
+# Used by maintenance/gen_commands_reference.py to build the readable "What it checks" tables in COMMANDS.md.
+# Keep each summary to one sentence a non-engineer understands. "ids" = labels its problems get in reports.
+
+# --- Security ------------------------------------------------------------------------------------
+recon-mapper:
+  name: "Service map"
+  plain: "Draws a map of everything the service exposes (pages, APIs, AI features, databases, outside services) so the other reviewers know where to look."
+  ids: ""
+secrets-credential-auditor:
+  name: "Passwords and keys"
+  plain: "Makes sure passwords, API keys and tokens never appear in code, git history, logs, error messages, AI prompts or outside tools."
+  ids: "SEC-CRED"
+appsec-python-auditor:
+  name: "Web and API attacks"
+  plain: "Looks for the classic ways websites and APIs get attacked, such as injecting commands into a database query or uploading a harmful file."
+  ids: "SEC-APP"
+api-surface-analyzer:
+  name: "API endpoints"
+  plain: "Lists every API endpoint and checks that each one validates what it receives, returns only what it should, and fails safely."
+  ids: "SEC-APP, API-IN/OUT/ERR"
+data-layer-auditor:
+  name: "Database"
+  plain: "Checks database access: safe queries, one customer never seeing another customer's data, and sensitive fields stored encrypted."
+  ids: "SEC-DATA"
+identity-access-auditor:
+  name: "Logins and permissions"
+  plain: "Checks who is allowed to do what, endpoint by endpoint, including logins, tokens, admin actions and what AI agents are allowed to do."
+  ids: "SEC-APP"
+business-logic-abuse-auditor:
+  name: "Misuse of features"
+  plain: "Looks for ways to misuse normal features, like getting things for free, repeating a refund, skipping a payment step, or running up AI costs."
+  ids: "SEC-APP"
+privacy-data-protection-auditor:
+  name: "Personal data"
+  plain: "Finds where personal data is collected and stored, and checks it is kept only as long as needed and fully deleted when a user asks."
+  ids: "SEC-PRIV"
+supply-chain-config-auditor:
+  name: "Dependencies and CI"
+  plain: "Checks the outside libraries and build pipeline for known-vulnerable packages, look-alike package names and unsafe CI settings."
+  ids: "SEC-SUPPLY"
+insecure-defaults-auditor:
+  name: "Unsafe defaults"
+  plain: "Finds settings that are unsafe when nobody configures them, like debug mode left on or security checks that switch off when a value is missing."
+  ids: "SEC-CONF"
+crypto-auditor:
+  name: "Encryption"
+  plain: "Checks passwords are hashed properly, encryption is used correctly, and random tokens cannot be guessed."
+  ids: "SEC-CRED, SEC-CONF"
+container-iac-auditor:
+  name: "Deployment files"
+  plain: "Checks Docker, Kubernetes and Terraform files for things like running as administrator, secrets baked into images, or services open to the internet."
+  ids: "SEC-CONF"
+logging-detection-auditor:
+  name: "Logging and alerts"
+  plain: "Checks that important events (logins, permission denials, admin actions, AI tool use) are logged, so an attack would actually be noticed."
+  ids: "SEC-CONF"
+threat-modeler:
+  name: "Threat map"
+  plain: "Draws how data flows through the system and lists how each part could be attacked, and whether the code protects against it."
+  ids: "TM"
+
+# --- AI and machine learning ---------------------------------------------------------------------
+llm-prompt-security-auditor:
+  name: "AI prompts and answers"
+  plain: "Checks prompts and AI answers: can text from a user or a document trick the AI, leak its instructions, or make it do something harmful?"
+  ids: "SEC-LLM"
+agentic-ai-security-auditor:
+  name: "AI agents"
+  plain: "Checks AI agents that take actions on their own: what they are allowed to do, whether risky actions need a human's approval, and whether they can loop out of control."
+  ids: "SEC-LLM, SEC-MCP"
+mcp-tool-auditor:
+  name: "AI tools and MCP"
+  plain: "Checks the tools and MCP connectors the AI can use: hidden instructions in tool descriptions, too much access, and credentials passed along."
+  ids: "SEC-MCP"
+rag-pipeline-security-auditor:
+  name: "AI knowledge search (RAG)"
+  plain: "Checks the documents the AI searches: can someone plant a harmful document, or can the AI find documents the user is not allowed to see?"
+  ids: "SEC-DATA, SEC-LLM"
+llm-gateway-auditor:
+  name: "AI gateway"
+  plain: "Checks any proxy between the app and AI providers: shared API keys, per-user budgets, and stored copies of prompts."
+  ids: "SEC-CRED, SEC-LLM"
+embedding-cache-auditor:
+  name: "AI answer cache"
+  plain: "Checks that cached AI answers or search results from one customer can never be served to another."
+  ids: "SEC-DATA"
+model-serving-security-auditor:
+  name: "Self-hosted AI models"
+  plain: "Checks self-hosted model servers for open admin ports, missing logins and unsafe model loading."
+  ids: "SEC-CONF"
+mlops-platform-security-auditor:
+  name: "ML platforms"
+  plain: "Checks machine-learning tools like MLflow, Jupyter and Airflow for open dashboards, shared credentials and unsafe settings."
+  ids: "SEC-CONF"
+ai-model-supply-chain-auditor:
+  name: "AI model downloads"
+  plain: "Checks how AI models and datasets are downloaded and loaded, because a tampered model file can run harmful code."
+  ids: "SEC-SUPPLY"
+ml-privacy-attack-auditor:
+  name: "AI training privacy"
+  plain: "Checks whether personal data used to train or tune a model could be pulled back out of it."
+  ids: "SEC-PRIV"
+ai-output-safety-reviewer:
+  name: "AI answer safety"
+  plain: "Checks what happens when the AI is simply wrong: made-up facts, risky advice, unfair treatment, and whether users are told they are talking to an AI."
+  ids: "AISAFE"
+ai-redteam-test-designer:
+  name: "AI attack test plan"
+  plain: "Reviews the AI's guardrails and writes a safe test plan your team can run in a test environment (it never runs the tests itself)."
+  ids: "RT"
+ai-bom-inventory-builder:
+  name: "AI inventory"
+  plain: "Lists every AI model, provider, dataset and tool the service uses, with versions, like an ingredients list for the AI."
+  ids: "AIBOM-GAP"
+
+# --- Governance ----------------------------------------------------------------------------------
+ai-risk-governance-auditor:
+  name: "AI oversight"
+  plain: "Checks that each AI use has an owner, human oversight for important decisions, and controlled changes to models and prompts."
+  ids: "AIGOV"
+policy-control-evidence-auditor:
+  name: "Policy vs reality"
+  plain: "Compares what written policies promise with what the code and CI actually enforce, and builds an evidence pack for auditors."
+  ids: "CTRL"
+compliance-mapper:
+  name: "Standards mapping"
+  plain: "Maps the verified problems to standards like ISO 27001, SOC 2 and NIST, showing gaps and where the evidence is."
+  ids: "GAP"
+skill-vetter:
+  name: "Skill and plugin safety"
+  plain: "Reads every file of a downloaded Claude skill, plugin or MCP setup and checks it for hidden instructions, key theft or data leaks before you install it."
+  ids: "VET"
+
+# --- Verification --------------------------------------------------------------------------------
+finding-verifier:
+  name: "Second opinion"
+  plain: "Re-checks every problem the others found and removes false alarms, so the report only contains real, reachable issues."
+  ids: ""
+variant-analyst:
+  name: "Copy finder"
+  plain: "Takes one confirmed bug and searches the whole project for other places where the same mistake was made."
+  ids: "SEC"
+attack-chain-analyst:
+  name: "Attack chains"
+  plain: "Thinks like an attacker and shows how several small problems could be combined into one serious attack, and which single fix breaks the chain."
+  ids: "CHAIN"
+review-arbiter:
+  name: "Final judge"
+  plain: "Reads every reviewer's notes, challenges weak conclusions, settles disagreements and points out what nobody checked."
+  ids: "PANEL"
+eval-grader:
+  name: "Kit grader"
+  plain: "Grades the kit's own saved runs against known answers, to check the reviewers still find what they should."
+  ids: "EVAL"
+
+# --- Code quality, optimization, documentation ---------------------------------------------------
+reliability-bug-analyzer:
+  name: "Bugs"
+  plain: "Finds code likely to crash or misbehave, such as using a value that may be empty or files that are never closed."
+  ids: "CQ-BUG"
+maintainability-smell-analyzer:
+  name: "Messy code"
+  plain: "Finds code that works but is hard to change: unexplained numbers, copy-paste, very long functions, leftover TODOs."
+  ids: "CQ-SMELL"
+type-safety-reviewer:
+  name: "Type errors"
+  plain: "Finds places where the code mixes up kinds of data (for example treating \"maybe empty\" as \"always there\")."
+  ids: "CQ-TYPE"
+concurrency-async-reviewer:
+  name: "Parallel work"
+  plain: "Finds problems when many requests run at once, such as one slow call freezing everyone or two requests overwriting each other."
+  ids: "CQ-ASYNC"
+test-adequacy-reviewer:
+  name: "Tests"
+  plain: "Checks whether the important paths are really tested, and whether the tests would actually catch a bug."
+  ids: "CQ-TEST"
+dependency-hygiene-reviewer:
+  name: "Libraries and licences"
+  plain: "Checks the outside libraries: missing, unused or unpinned packages, and licences that could cause legal trouble."
+  ids: "CQ-DEP"
+resilience-sre-reviewer:
+  name: "When things go down"
+  plain: "Checks what users see when the AI provider, database or another service is slow or down: timeouts, retries and fallbacks."
+  ids: "CQ-RES"
+tool-agent-hygiene-reviewer:
+  name: "AI tool upkeep"
+  plain: "Checks AI tools, agents and MCP servers are described clearly, actually used, and correctly registered."
+  ids: "CQ-TOOL"
+python-quality-reviewer:
+  name: "Engineering practice"
+  plain: "A senior engineer's view: are errors handled, are tests and CI set up well, and is the code safe to build on?"
+  ids: "QA"
+code-metrics-analyzer:
+  name: "Scorecard"
+  plain: "Measures complexity and duplication, combines every quality reviewer's results into A to E grades, and decides PASS or FAIL."
+  ids: "CQ-CPLX/DUP/HOTSPOT"
+code-structure-optimizer:
+  name: "Structure and cost"
+  plain: "Maps how the code is organised and finds slow paths, wasted AI spend, duplicated logic and oversized files."
+  ids: "OPT"
+algorithm-optimizer:
+  name: "Slow algorithms"
+  plain: "Finds code that gets much slower as data grows, like searching a long list again and again."
+  ids: "OPT"
+oop-design-reviewer:
+  name: "Code design"
+  plain: "Checks how classes and modules are designed, so new features can be added without rewriting old code."
+  ids: "OPT"
+documentation-auditor:
+  name: "Documentation check"
+  plain: "Compares the code with the README and docs, and finds what is missing, out of date, wrong or unsafe to publish."
+  ids: "DOC"
+documentation-writer:
+  name: "Documentation writer"
+  plain: "Writes or fixes the documentation you approved, without changing how the code works."
+  ids: ""

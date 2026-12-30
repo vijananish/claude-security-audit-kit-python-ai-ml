@@ -1,0 +1,14 @@
+# Bytecode — never ship or install these
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local Claude Code overrides and backups
+.claude/settings.local.json
+*.bak.*
+
+# Audit outputs (vulnerability detail; also gitignored in target repos by install.sh)
+security-reports/
+
+# Local archives (not part of the published kit)
+*.zip
